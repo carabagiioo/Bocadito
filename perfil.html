@@ -53,6 +53,7 @@
         </a>
         <a href="/index.html#recetas">Mis favoritas · 12</a>
         <a href="#mis-recetas">Mis recetas</a>
+        <a href="#etiquetas-section">Etiquetas</a>
       </nav>
 
       <section class="pantry-content" id="alacena" aria-labelledby="pantry-title">
@@ -198,6 +199,30 @@
         <div class="my-recipes-grid" id="my-recipes-grid"></div>
         <div class="recipe-detail-panel" id="recipe-detail-panel" hidden></div>
       </section>
+      <section class="pantry-content" id="etiquetas-section" aria-labelledby="tags-title">
+        <header class="pantry-heading">
+          <div>
+            <h2 id="tags-title">Gestión de Etiquetas</h2>
+            <p>Crea y administra etiquetas personalizadas para clasificar tus recetas.</p>
+          </div>
+        </header>
+
+        <form class="ingredient-form" id="tag-form">
+          <div class="form-fields" style="grid-template-columns: 1fr auto; align-items: end;">
+            <label>
+              <span>Nombre de la etiqueta</span>
+              <span class="field-control">
+                <input id="tag-name-input" placeholder="Ej. Cenas, Sin gluten..." required />
+              </span>
+            </label>
+            <button class="add-ingredient" type="submit">＋ Crear etiqueta</button>
+          </div>
+        </form>
+
+        <div class="inventory" style="margin-top: 20px;">
+          <div class="ingredient-grid" id="tags-grid"></div>
+        </div>
+      </section>
     </main>
 
     <dialog id="recipe-dialog" class="profile-dialog recipe-dialog">
@@ -223,6 +248,16 @@
         <label>Descripción
           <textarea id="recipe-description-input" rows="2" maxlength="240" placeholder="Cuéntanos un poquito sobre tu receta…" required></textarea>
         </label>
+        <label>Etiqueta principal
+          <select id="recipe-tag-input" style="width:100%; padding:12px; border:1px solid var(--profile-line); border-radius:10px; background:var(--profile-white); color:var(--ink);" required>
+            <option value="">Selecciona una categoría</option>
+            <option value="rapida">Rápidas</option>
+            <option value="vegetariana">Vegetarianas</option>
+            <option value="desayuno">Desayunos</option>
+            <option value="dulce">Dulces</option>
+            <option value="sin-horno">Sin horno</option>
+          </select>
+        </label>
         <label>Ingredientes
           <textarea id="recipe-ingredients-input" rows="5" placeholder="200 g de pasta&#10;2 tomates&#10;1 cucharada de aceite" required></textarea>
           <small class="recipe-field-help">Escribe un ingrediente por línea e incluye la cantidad.</small>
@@ -243,6 +278,12 @@
     </footer>
 
     <dialog id="profile-dialog" class="profile-dialog">
+      <label>Contraseña actual
+        <input id="current-password" type="password" placeholder="••••••••" />
+      </label>
+      <label>Nueva contraseña
+        <input id="new-password" type="password" placeholder="Déjalo en blanco si no deseas cambiarla" />
+      </label>
       <form id="profile-form" method="dialog">
         <div class="dialog-heading">
           <div>

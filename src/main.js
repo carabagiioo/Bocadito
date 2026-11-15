@@ -1,5 +1,5 @@
-const filters = [...document.querySelectorAll(".filter")];
-const recipes = [...document.querySelectorAll(".recipe-item")];
+const filters = Array.from(document.querySelectorAll(".filter"));
+const recipes = Array.from(document.querySelectorAll(".recipe-item"));
 const search = document.querySelector("#recipe-search");
 const pantryOnly = document.querySelector("#pantry-only");
 const resultCount = document.querySelector("#result-count");
@@ -9,10 +9,7 @@ const toast = document.querySelector("#toast");
 let activeFilter = "all";
 
 function normalize(value) {
-  return value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
+  return value.toLowerCase();
 }
 
 function updateRecipes() {
@@ -31,7 +28,13 @@ function updateRecipes() {
 
   resultCount.textContent = visibleCount;
   emptyState.hidden = visibleCount !== 0;
-  document.body.classList.toggle("featured-hidden", featured.hidden);
+
+  // Uso de if/else tradicional en lugar del toggle avanzado
+  if (featured.hidden) {
+    document.body.classList.add("featured-hidden");
+  } else {
+    document.body.classList.remove("featured-hidden");
+  }
 }
 
 filters.forEach((button) => {

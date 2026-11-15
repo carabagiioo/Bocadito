@@ -10,25 +10,40 @@ function announce(message) {
 function updatePortions() {
   document.querySelector("#portion-count").textContent = portions;
   const multiplier = portions / 2;
-  document.querySelectorAll(".recipe-ingredient").forEach((card) => {
-    const amount = Number(card.dataset.base) * multiplier;
-    card.querySelectorAll(".scaled-amount").forEach((value) => {
-      value.textContent = Number.isInteger(amount) ? amount : amount.toFixed(1);
+  
+  // Recorrido tradicional con forEach y operaciones básicas
+  const ingredientCards = document.querySelectorAll(".recipe-ingredient");
+  ingredientCards.forEach((card) => {
+    const base = Number(card.dataset.base);
+    const amount = base * multiplier;
+    const scaledAmounts = card.querySelectorAll(".scaled-amount");
+    
+    scaledAmounts.forEach((value) => {
+      // Uso de residuo (%) en lugar de Number.isInteger()
+      value.textContent = amount % 1 === 0 ? amount : amount.toFixed(1);
     });
   });
-  document.querySelectorAll("[data-shopping-base]").forEach((value) => {
-    const amount = Number(value.dataset.shoppingBase) * multiplier;
-    value.textContent = Number.isInteger(amount) ? amount : amount.toFixed(1);
+
+  const shoppingBases = document.querySelectorAll("[data-shopping-base]");
+  shoppingBases.forEach((value) => {
+    const base = Number(value.dataset.shoppingBase);
+    const amount = base * multiplier;
+    value.textContent = amount % 1 === 0 ? amount : amount.toFixed(1);
   });
 }
 
 document.querySelector("#less-portions").addEventListener("click", () => {
-  portions = Math.max(1, portions - 1);
-  updatePortions();
+  if (portions > 1) {
+    portions = portions - 1;
+    updatePortions();
+  }
 });
+
 document.querySelector("#more-portions").addEventListener("click", () => {
-  portions = Math.min(8, portions + 1);
-  updatePortions();
+  if (portions < 8) {
+    portions = portions + 1;
+    updatePortions();
+  }
 });
 
 document.querySelector("#save-recipe").addEventListener("click", (event) => {
@@ -38,21 +53,10 @@ document.querySelector("#save-recipe").addEventListener("click", (event) => {
   announce(saved ? "Guardada en Mis favoritas" : "Eliminada de Mis favoritas");
 });
 
-document.querySelector("#share-recipe").addEventListener("click", async () => {
-  const data = {
-    title: document.title,
-    text: "Pasta con tomate y albahaca",
-    url: window.location.href,
-  };
-  try {
-    if (navigator.share) await navigator.share(data);
-    else {
-      await navigator.clipboard.writeText(window.location.href);
-      announce("Enlace copiado");
-    }
-  } catch (error) {
-    if (error.name !== "AbortError") announce("No se pudo compartir");
-  }
+// Botón de compartir simplificado sin async/await (copia directa al portapapeles)
+document.querySelector("#share-recipe").addEventListener("click", () => {
+  navigator.clipboard.writeText(window.location.href);
+  announce("Enlace copiado al portapapeles");
 });
 
 document.querySelector("#add-shopping").addEventListener("click", (event) => {
@@ -71,7 +75,9 @@ document.querySelector("#cooking-mode").addEventListener("click", (event) => {
   event.currentTarget.querySelector("span").textContent = enabled
     ? "Salir del modo cocina"
     : "Modo cocina";
-  if (enabled) document.querySelector("#preparation-title").scrollIntoView({ behavior: "smooth" });
+  if (enabled) {
+    document.querySelector("#preparation-title").scrollIntoView({ behavior: "smooth" });
+  }
 });
 
 document.querySelector("#mark-cooked").addEventListener("click", (event) => {

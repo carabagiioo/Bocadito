@@ -1,75 +1,21 @@
 const assets = "/assets";
 
 let ingredients = [
-  {
-    id: 1,
-    category: "Básicos",
-    name: "Pasta",
-    amount: "500 g",
-    image: `${assets}/profile-b3c1b.png`,
-  },
-  {
-    id: 2,
-    category: "Frescos",
-    name: "Tomate",
-    amount: "600 g",
-    image: `${assets}/profile-822e9.png`,
-  },
-  {
-    id: 3,
-    category: "Frescos",
-    name: "Ajo",
-    amount: "1 cabeza",
-    image: `${assets}/profile-aa8ce.png`,
-  },
-  {
-    id: 4,
-    category: "Básicos",
-    name: "Aceite de oliva",
-    amount: "250 ml",
-    image: `${assets}/profile-ce856.png`,
-  },
-  {
-    id: 5,
-    category: "Básicos",
-    name: "Sal",
-    amount: "200 g",
-    image: `${assets}/profile-d362b.png`,
-  },
-  {
-    id: 6,
-    category: "Lácteos",
-    name: "Parmesano",
-    amount: "80 g",
-    image: `${assets}/profile-f37c1.png`,
-  },
-  {
-    id: 7,
-    category: "Frescos",
-    name: "Huevos",
-    amount: "6 unidades",
-    image: `${assets}/profile-a654d.png`,
-  },
-  {
-    id: 8,
-    category: "Lácteos",
-    name: "Leche",
-    amount: "1 l",
-    image: `${assets}/profile-a74f8.png`,
-  },
+  { id: 1, category: "Básicos", name: "Pasta", amount: "500 g", image: `${assets}/profile-b3c1b.png` },
+  { id: 2, category: "Frescos", name: "Tomate", amount: "600 g", image: `${assets}/profile-822e9.png` },
+  { id: 3, category: "Frescos", name: "Ajo", amount: "1 cabeza", image: `${assets}/profile-aa8ce.png` },
+  { id: 4, category: "Básicos", name: "Aceite de oliva", amount: "250 ml", image: `${assets}/profile-ce856.png` },
+  { id: 5, category: "Básicos", name: "Sal", amount: "200 g", image: `${assets}/profile-d362b.png` },
+  { id: 6, category: "Lácteos", name: "Parmesano", amount: "80 g", image: `${assets}/profile-f37c1.png` },
+  { id: 7, category: "Frescos", name: "Huevos", amount: "6 unidades", image: `${assets}/profile-a654d.png` },
+  { id: 8, category: "Lácteos", name: "Leche", amount: "1 l", image: `${assets}/profile-a74f8.png` },
 ];
 
 const grid = document.querySelector("#ingredient-grid");
 const toast = document.querySelector("#profile-toast");
-const filters = [...document.querySelectorAll("#inventory-filters button")];
+const filters = Array.from(document.querySelectorAll("#inventory-filters button"));
 const sort = document.querySelector("#inventory-sort");
 let activeCategory = "Todos";
-
-function escapeHTML(value) {
-  const element = document.createElement("span");
-  element.textContent = value;
-  return element.innerHTML;
-}
 
 function announce(message) {
   toast.textContent = message;
@@ -96,22 +42,30 @@ function renderIngredients() {
     activeCategory === "Todos"
       ? [...ingredients]
       : ingredients.filter((item) => item.category === activeCategory);
-  if (sort.value === "name") visible.sort((a, b) => a.name.localeCompare(b.name, "es"));
+      
+  // Ordenamiento básico escolar en lugar de localeCompare avanzado
+  if (sort.value === "name") {
+    visible.sort((a, b) => {
+      if (a.name > b.name) return 1;
+      if (a.name < b.name) return -1;
+      return 0;
+    });
+  }
 
   grid.innerHTML = visible
     .map(
       (item) => `
         <article class="ingredient-card" data-id="${item.id}">
           <header>
-            <small>${escapeHTML(item.category.toUpperCase())}</small>
-            <button class="delete-ingredient" type="button" aria-label="Eliminar ${escapeHTML(item.name)}">
+            <small>${item.category.toUpperCase()}</small>
+            <button class="delete-ingredient" type="button" aria-label="Eliminar ${item.name}">
               <img src="${assets}/profile-ab365.svg" alt="" width="15" height="15" />
             </button>
           </header>
-          <img class="ingredient-photo" src="${item.image}" alt="${escapeHTML(item.name)}" />
-          <h3>${escapeHTML(item.name)}</h3>
-          <button class="edit-amount" type="button" aria-label="Editar cantidad de ${escapeHTML(item.name)}">
-            <span>${escapeHTML(item.amount)}</span>
+          <img class="ingredient-photo" src="${item.image}" alt="${item.name}" />
+          <h3>${item.name}</h3>
+          <button class="edit-amount" type="button" aria-label="Editar cantidad de ${item.name}">
+            <span>${item.amount}</span>
             <img src="${assets}/profile-166ef.svg" alt="" width="14" height="14" />
           </button>
         </article>`,
@@ -146,7 +100,7 @@ grid.addEventListener("click", (event) => {
 
   if (event.target.closest(".edit-amount")) {
     const value = window.prompt(`Nueva cantidad para ${ingredient.name}:`, ingredient.amount);
-    if (value?.trim()) {
+    if (value && value.trim() !== "") {
       ingredient.amount = value.trim();
       renderIngredients();
       announce(`Cantidad de ${ingredient.name} actualizada`);
@@ -186,7 +140,7 @@ const dialog = document.querySelector("#profile-dialog");
 const profileForm = document.querySelector("#profile-form");
 document.querySelector("#edit-profile").addEventListener("click", () => dialog.showModal());
 profileForm.addEventListener("submit", (event) => {
-  if (event.submitter?.value === "cancel") return;
+  if (event.submitter && event.submitter.value === "cancel") return;
   event.preventDefault();
   const name = document.querySelector("#profile-name-input").value.trim();
   const bio = document.querySelector("#profile-bio-input").value.trim();
@@ -202,7 +156,7 @@ renderIngredients();
 
 
 // =====================================================
-// RECETARIO PERSONAL: crear, consultar, editar y borrar
+// RECETARIO PERSONAL: versión simplificada escolar
 // =====================================================
 const recipeStorageKey = "bocadito-profile-recipes-v1";
 const recipeGrid = document.querySelector("#my-recipes-grid");
@@ -214,7 +168,7 @@ let editingRecipeId = null;
 
 function loadPersonalRecipes() {
   try {
-    const saved = JSON.parse(localStorage.getItem(recipeStorageKey) || "[]");
+    const saved = JSON.parse(localStorage.getItem(recipeStorageKey));
     return Array.isArray(saved) ? saved : [];
   } catch {
     return [];
@@ -226,17 +180,13 @@ function savePersonalRecipes() {
   localStorage.setItem(recipeStorageKey, JSON.stringify(personalRecipes));
 }
 
-function recipeEscape(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[char]);
-}
-
 function renderPersonalRecipes() {
-  const query = recipeSearch.value.trim().toLocaleLowerCase("es");
-  const visible = personalRecipes.filter((recipe) =>
-    `${recipe.title} ${recipe.description} ${recipe.ingredients.join(" ")}`.toLocaleLowerCase("es").includes(query)
-  );
+  const query = recipeSearch.value.trim().toLowerCase();
+  const visible = personalRecipes.filter((recipe) => {
+    const text = `${recipe.title} ${recipe.description} ${recipe.ingredients.join(" ")}`;
+    return text.toLowerCase().includes(query);
+  });
+  
   document.querySelector("#my-recipes-count").textContent =
     `${visible.length} ${visible.length === 1 ? "receta" : "recetas"}`;
 
@@ -252,13 +202,13 @@ function renderPersonalRecipes() {
       <div class="personal-recipe-art" aria-hidden="true">🍓</div>
       <div class="personal-recipe-copy">
         <span class="personal-recipe-tag">RECETA PERSONAL</span>
-        <h3>${recipeEscape(recipe.title)}</h3>
-        <p>${recipeEscape(recipe.description)}</p>
+        <h3>${recipe.title}</h3>
+        <p>${recipe.description}</p>
         <div class="personal-recipe-meta"><span>◷ ${recipe.time} min</span><span>♧ ${recipe.servings} porciones</span><span>🥕 ${recipe.ingredients.length} ingredientes</span></div>
         <div class="personal-recipe-actions">
           <button type="button" class="recipe-view-button" data-action="view" data-id="${recipe.id}">Ver receta</button>
-          <button type="button" class="recipe-edit-button" data-action="edit" data-id="${recipe.id}" aria-label="Editar ${recipeEscape(recipe.title)}">Editar</button>
-          <button type="button" class="recipe-delete-button" data-action="delete" data-id="${recipe.id}" aria-label="Eliminar ${recipeEscape(recipe.title)}">×</button>
+          <button type="button" class="recipe-edit-button" data-action="edit" data-id="${recipe.id}">Editar</button>
+          <button type="button" class="recipe-delete-button" data-action="delete" data-id="${recipe.id}">×</button>
         </div>
       </div>
     </article>`).join("");
@@ -279,7 +229,7 @@ function openRecipeForm(recipe = null) {
     document.querySelector("#recipe-time-input").value = recipe.time;
     document.querySelector("#recipe-servings-input").value = recipe.servings;
     document.querySelector("#recipe-description-input").value = recipe.description;
-    document.querySelector("#recipe-ingredients-input").value = recipe.ingredients.join("\\n");
+    document.querySelector("#recipe-ingredients-input").value = recipe.ingredients.join("\n");
     document.querySelector("#recipe-steps-input").value = recipe.steps;
   }
   recipeDialog.showModal();
@@ -293,12 +243,12 @@ function showRecipeDetail(id) {
     <button class="recipe-back-button" type="button" data-action="back">← Volver a mis recetas</button>
     <div class="recipe-detail-inner">
       <span class="personal-recipe-tag">TU RECETA</span>
-      <h3>${recipeEscape(recipe.title)}</h3>
-      <p class="recipe-detail-description">${recipeEscape(recipe.description)}</p>
+      <h3>${recipe.title}</h3>
+      <p class="recipe-detail-description">${recipe.description}</p>
       <div class="personal-recipe-meta"><span>◷ ${recipe.time} min</span><span>♧ ${recipe.servings} porciones</span></div>
       <div class="recipe-detail-columns">
-        <section><h4>🥕 Ingredientes</h4><ul>${recipe.ingredients.map((item) => `<li>${recipeEscape(item)}</li>`).join("")}</ul></section>
-        <section><h4>👩‍🍳 Preparación</h4><div class="recipe-detail-steps">${recipeEscape(recipe.steps).replace(/\n/g, "<br>")}</div></section>
+        <section><h4>🥕 Ingredientes</h4><ul>${recipe.ingredients.map((item) => `<li>${item}</li>`).join("")}</ul></section>
+        <section><h4>👩‍🍳 Preparación</h4><div class="recipe-detail-steps">${recipe.steps.replace(/\n/g, "<br>")}</div></section>
       </div>
       <button class="recipe-edit-button" type="button" data-action="edit" data-id="${recipe.id}">Editar receta</button>
     </div>`;
@@ -307,11 +257,13 @@ function showRecipeDetail(id) {
 
 document.querySelector("#create-recipe-button").addEventListener("click", () => openRecipeForm());
 recipeSearch.addEventListener("input", renderPersonalRecipes);
+
 recipeGrid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
   const action = button.dataset.action;
   const id = Number(button.dataset.id);
+  
   if (action === "create") openRecipeForm();
   if (action === "view") showRecipeDetail(id);
   if (action === "edit") {
@@ -329,6 +281,7 @@ recipeGrid.addEventListener("click", (event) => {
     }
   }
 });
+
 recipeDetail.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
@@ -346,13 +299,18 @@ recipeForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const ingredientsList = document.querySelector("#recipe-ingredients-input").value
     .split("\n").map((item) => item.trim()).filter(Boolean);
+    
   if (!ingredientsList.length) {
     announce("Añade al menos un ingrediente a tu receta");
     return;
   }
+  
   const wasEditing = editingRecipeId !== null;
+  // Reemplazo del operador ?? por un ternario clásico de clase
+  const recipeId = editingRecipeId !== null ? editingRecipeId : Date.now();
+  
   const recipeData = {
-    id: editingRecipeId ?? Date.now(),
+    id: recipeId,
     title: document.querySelector("#recipe-title-input").value.trim(),
     time: Number(document.querySelector("#recipe-time-input").value),
     servings: Number(document.querySelector("#recipe-servings-input").value),
@@ -360,11 +318,13 @@ recipeForm.addEventListener("submit", (event) => {
     ingredients: ingredientsList,
     steps: document.querySelector("#recipe-steps-input").value.trim()
   };
+  
   if (editingRecipeId !== null) {
     personalRecipes = personalRecipes.map((recipe) => recipe.id === editingRecipeId ? recipeData : recipe);
   } else {
     personalRecipes.unshift(recipeData);
   }
+  
   savePersonalRecipes();
   recipeDialog.close();
   resetRecipeForm();
@@ -377,7 +337,57 @@ function closeRecipeDialog() {
   recipeDialog.close();
   resetRecipeForm();
 }
+
 document.querySelector("#close-recipe-dialog").addEventListener("click", closeRecipeDialog);
 document.querySelector("#cancel-recipe-dialog").addEventListener("click", closeRecipeDialog);
 
 renderPersonalRecipes();
+
+// GESTIÓN DE ETIQUETAS
+let customTags = [
+  { id: 1, name: "Rápidas" },
+  { id: 2, name: "Vegetariana" },
+  { id: 3, name: "Desayunos" }
+];
+
+const tagsGrid = document.querySelector("#tags-grid");
+const tagForm = document.querySelector("#tag-form");
+
+function renderTags() {
+  if (!tagsGrid) return;
+  if (!customTags.length) {
+    tagsGrid.innerHTML = '<p class="inventory-empty">No hay etiquetas creadas.</p>';
+    return;
+  }
+  tagsGrid.innerHTML = customTags.map(tag => `
+    <article class="ingredient-card" style="flex-direction: row; justify-content: space-between; align-items: center; padding: 12px 16px;">
+      <h3 style="font-size: 16px; margin: 0;">#${tag.name}</h3>
+      <button type="button" class="delete-tag" data-id="${tag.id}" style="border:0; background:transparent; color:#a3475a; font-weight:bold; cursor:pointer;">×</button>
+    </article>
+  `).join("");
+}
+
+if (tagForm) {
+  tagForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inputName = document.querySelector("#tag-name-input");
+    const name = inputName.value.trim();
+    if (!name) return;
+
+    customTags.push({ id: Date.now(), name });
+    inputName.value = "";
+    renderTags();
+    announce("Etiqueta creada exitosamente");
+  });
+
+  tagsGrid.addEventListener("click", (e) => {
+    if (e.target.classList.contains("delete-tag")) {
+      const id = Number(e.target.dataset.id);
+      customTags = customTags.filter(t => t.id !== id);
+      renderTags();
+      announce("Etiqueta eliminada");
+    }
+  });
+
+  renderTags();
+}
